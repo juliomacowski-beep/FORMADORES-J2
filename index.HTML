@@ -1,0 +1,940 @@
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador Avançado de Pegada Hídrica & Consumo Escolar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-light: #e0f2fe;
+      --accent: #0ea5e9;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      
+      --success-bg: #f0fdf4;
+      --success-border: #22c55e;
+      --success-text: #15803d;
+      
+      --warning-bg: #fffbeb;
+      --warning-border: #f59e0b;
+      --warning-text: #b45309;
+      
+      --alert-bg: #fef2f2;
+      --alert-border: #ef4444;
+      --alert-text: #b91c1c;
+
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+      --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 30px 15px;
+    }
+
+    .container {
+      max-width: 950px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+    }
+
+    /* Header Banner */
+    .header {
+      text-align: center;
+      margin-bottom: 35px;
+      padding-bottom: 25px;
+      border-bottom: 2px solid var(--primary-light);
+    }
+
+    .header-badge {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      padding: 6px 16px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+    }
+
+    .header h1 {
+      color: var(--primary-dark);
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+
+    /* Seções e Cards */
+    .section {
+      background: #fafafa;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 25px;
+      margin-bottom: 30px;
+      transition: all 0.2s ease;
+    }
+
+    .section:hover {
+      border-color: #cbd5e1;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--primary-dark);
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .section-title .icon {
+      background: var(--primary-light);
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    /* Grids e Inputs */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .grid-full {
+      grid-column: span 2;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    label {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #ffffff;
+      color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+
+    .sub-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+
+    .sub-card-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--primary-dark);
+      margin-bottom: 10px;
+    }
+
+    /* Card Informativo Conceitual */
+    .info-banner {
+      background-color: #f0f9ff;
+      border-left: 5px solid var(--primary);
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 25px;
+    }
+
+    .info-banner h3 {
+      color: var(--primary-dark);
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+    }
+
+    .info-banner p, .info-banner ul {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .info-banner ul {
+      margin-left: 20px;
+      margin-top: 6px;
+    }
+
+    /* Botão Principal */
+    .btn-submit {
+      width: 100%;
+      background-color: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 18px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s, box-shadow 0.2s;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn-submit:hover {
+      background-color: var(--primary-dark);
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.4);
+    }
+
+    .btn-submit:active {
+      transform: scale(0.99);
+    }
+
+    /* Painel de Resultados */
+    #result {
+      margin-top: 35px;
+      display: none;
+      animation: fadeIn 0.4s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .results-header {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .results-header h2 {
+      font-size: 1.8rem;
+      color: var(--primary-dark);
+    }
+
+    /* Dashboard de Cards de Resultado */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 25px;
+    }
+
+    .metric-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .metric-card .category-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .metric-card .metric-value {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .metric-card .metric-desc {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    /* Card Total Destaque */
+    .metric-card-total {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #ffffff;
+      grid-column: 1 / -1;
+      padding: 24px;
+      border-radius: 14px;
+    }
+
+    .metric-card-total .category-title {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .metric-card-total .metric-value {
+      color: #ffffff;
+      font-size: 2.3rem;
+    }
+
+    .metric-card-total .metric-desc {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 0.9rem;
+    }
+
+    /* Feedback Cards por Área */
+    .devolutivas-container {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin-bottom: 25px;
+    }
+
+    .feedback-box {
+      border-radius: 12px;
+      padding: 22px;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      border-left: 6px solid var(--primary);
+      background-color: #ffffff;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+    }
+
+    .feedback-box h4 {
+      font-size: 1.15rem;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .feedback-box ul {
+      margin-left: 20px;
+      margin-top: 8px;
+    }
+
+    .feedback-excelente {
+      border-left-color: var(--success-border);
+      background-color: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .feedback-atencao {
+      border-left-color: var(--warning-border);
+      background-color: var(--warning-bg);
+      color: var(--warning-text);
+    }
+
+    .feedback-critico {
+      border-left-color: var(--alert-border);
+      background-color: var(--alert-bg);
+      color: var(--alert-text);
+    }
+
+    .leak-notice {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .leak-notice-yes {
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    .leak-notice-no {
+      background: #f0fdf4;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    /* Módulo Escola */
+    .school-card {
+      background: #f1f5f9;
+      border: 1px dashed var(--primary);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .school-card h3 {
+      color: var(--primary-dark);
+      font-size: 1.1rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    @media (max-width: 768px) {
+      .container { padding: 20px 15px; }
+      .grid { grid-template-columns: 1fr; }
+      .grid-full { grid-column: span 1; }
+      .metric-card-total .metric-value { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <span class="header-badge">Engajamento Hídrico & Sustentabilidade</span>
+    <h1>Simulador de Pegada Hídrica</h1>
+    <p>Calcule seu consumo direto, indireto (virtual) e descubra o impacto hídrico da sua sala de aula.</p>
+  </div>
+
+  <!-- Banner Informativo -->
+  <div class="info-banner">
+    <h3>💡 Entendendo a Pegada Hídrica Oculta (Consumo Indireto)</h3>
+    <p>Mais de <strong>90% da água que consumimos está oculta</strong> nos alimentos que comemos e nos produtos do nosso dia a dia:</p>
+    <ul>
+      <li><strong>🥩 Alimentação & Dieta:</strong> Proteína bovina (15.000 L/kg), Suína (6.000 L/kg), Queijo Amarelo (5.000 L/kg), Arroz (2.500 L/kg) e Batata (290 L/kg).</li>
+      <li><strong>👕 Vestuário & Eletrônicos:</strong> Calça Jeans (8.000 L/unidade), Camiseta de Algodão (2.500 L/unidade) e Smartphone (12.000 L/aparelho na mineração/chips).</li>
+      <li><strong>🔋 Energia & Transporte:</strong> Hidrelétricas e termoelétricas gastam água por evaporação/resfriamento; combustíveis utilizam água no cultivo/refino.</li>
+    </ul>
+  </div>
+
+  <form id="waterForm">
+
+    <!-- SEÇÃO 1: Ingestão Pessoal -->
+    <div class="section">
+      <div class="section-title">
+        <span class="icon">💧</span>
+        <h2>1. Ingestão Mínima de Água Potável</h2>
+      </div>
+      <div class="grid">
+        <div class="form-group">
+          <label for="idade">Sua Idade (anos):</label>
+          <input type="number" id="idade" value="16" required>
+        </div>
+        <div class="form-group">
+          <label for="peso">Seu Peso (kg):</label>
+          <input type="number" id="peso" value="60" required>
+        </div>
+        <div class="form-group grid-full">
+          <label for="clima">Fator de Atividade / Clima:</label>
+          <select id="clima">
+            <option value="0">Dia normal / Atividade leve (Padrão)</option>
+            <option value="500">Dia quente ou exercício moderado (+500 mL)</option>
+            <option value="1000">Dia muito quente ou exercício intenso (+1000 mL)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEÇÃO 2: Ambiente Escolar -->
+    <div class="section">
+      <div class="section-title">
+        <span class="icon">🏫</span>
+        <h2>2. Consumo no Ambiente Escolar</h2>
+      </div>
+      <div class="grid">
+        <div class="form-group">
+          <label for="nivelEnsino">Segmento Escolar (Média Paranaense):</label>
+          <select id="nivelEnsino">
+            <option value="7.9">Ensino Fundamental (7,9 Litros/aluno/dia)</option>
+            <option value="9.6" selected>Ensino Médio (9,6 Litros/aluno/dia)</option>
+            <option value="0">Não frequento a escola</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="qtdAlunos">Quantidade de Alunos na Turma:</label>
+          <input type="number" id="qtdAlunos" value="30">
+        </div>
+      </div>
+    </div>
+
+    <!-- SEÇÃO 3: Rotina Doméstica, Banhos e Torneiras Específicas -->
+    <div class="section">
+      <div class="section-title">
+        <span class="icon">🚿</span>
+        <h2>3. Hábitos Domésticos, Banhos & Torneiras</h2>
+      </div>
+
+      <!-- Banho e Descarga -->
+      <div class="grid">
+        <div class="form-group grid-full">
+          <label for="tipoBanho">Tipo de Banho e Hábito:</label>
+          <select id="tipoBanho">
+            <option value="22.5">Chuveiro Elétrico (5 min - fechado ao ensaboar) ~22,5 L</option>
+            <option value="45">Chuveiro Elétrico (15 min - meio aberto) ~45 L</option>
+            <option value="45_ducha">Ducha Rápida (5 min - fechando ao ensaboar) ~45 L</option>
+            <option value="189">Ducha (15 min - registro totalmente aberto) ~189 L</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="descargaTipo">Tipo de Descarga no Vaso:</label>
+          <select id="descargaTipo">
+            <option value="4.5">Caixa Acoplada Moderna (Média 4,5 L/uso)</option>
+            <option value="20">Válvula de Parede Antiga (Média 20 L/uso)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="descargaQtd">Acionamentos diários:</label>
+          <input type="number" id="descargaQtd" value="4">
+        </div>
+      </div>
+
+      <!-- Torneiras da Casa -->
+      <div style="margin-top: 20px;">
+        <label style="font-size: 1rem; color: var(--primary-dark);">🚰 Configuração das Torneiras da Residência:</label>
+        
+        <!-- Torneira Banho -->
+        <div class="sub-card">
+          <div class="sub-card-title">Torneira da Pia do Banheiro (Lavar mãos, escovar dentes)</div>
+          <div class="grid">
+            <div class="form-group">
+              <label for="qtdTorneiraBanho">Quantidade na casa:</label>
+              <input type="number" id="qtdTorneiraBanho" value="1">
+            </div>
+            <div class="form-group">
+              <label for="vazaoBanho">Padrão de Vazão / Uso:</label>
+              <select id="vazaoBanho">
+                <option value="4">Baixa Vazão / Arejador (2 a 6 L/min)</option>
+                <option value="12" selected>Alta Vazão / Padrão Aberta (12 a 25 L/min)</option>
+              </select>
+            </div>
+            <div class="form-group grid-full">
+              <label for="tempoBanhoPia">Uso total diário acumulado (minutos):</label>
+              <input type="number" id="tempoBanhoPia" value="5">
+            </div>
+          </div>
+        </div>
+
+        <!-- Torneira Cozinha -->
+        <div class="sub-card">
+          <div class="sub-card-title">Torneira da Cozinha (Lavar louça/alimentos)</div>
+          <div class="grid">
+            <div class="form-group">
+              <label for="qtdTorneiraCozinha">Quantidade na casa:</label>
+              <input type="number" id="qtdTorneiraCozinha" value="1">
+            </div>
+            <div class="form-group">
+              <label for="vazaoCozinha">Padrão de Vazão / Uso:</label>
+              <select id="vazaoCozinha">
+                <option value="4">Baixa Vazão / Com Arejador (2 a 6 L/min)</option>
+                <option value="15" selected>Alta Vazão / Torneira Aberta (12 a 25 L/min)</option>
+              </select>
+            </div>
+            <div class="form-group grid-full">
+              <label for="tempoCozinhaPia">Uso total diário acumulado (minutos):</label>
+              <input type="number" id="tempoCozinhaPia" value="15">
+            </div>
+          </div>
+        </div>
+
+        <!-- Torneira Tanque -->
+        <div class="sub-card">
+          <div class="sub-card-title">Torneira de Lavar Roupa / Tanque</div>
+          <div class="grid">
+            <div class="form-group">
+              <label for="qtdTorneiraTanque">Quantidade na casa:</label>
+              <input type="number" id="qtdTorneiraTanque" value="1">
+            </div>
+            <div class="form-group">
+              <label for="vazaoTanque">Padrão de Vazão / Uso:</label>
+              <select id="vazaoTanque">
+                <option value="5">Baixa Vazão (2 a 6 L/min)</option>
+                <option value="18" selected>Alta Vazão (12 a 25 L/min)</option>
+              </select>
+            </div>
+            <div class="form-group grid-full">
+              <label for="tempoTanquePia">Uso total diário acumulado (minutos):</label>
+              <input type="number" id="tempoTanquePia" value="10">
+            </div>
+          </div>
+        </div>
+
+        <!-- Torneira Quinta/Rua -->
+        <div class="sub-card">
+          <div class="sub-card-title">Torneira Externa / Quintal / Rua</div>
+          <div class="grid">
+            <div class="form-group">
+              <label for="qtdTorneiraRua">Quantidade na casa:</label>
+              <input type="number" id="qtdTorneiraRua" value="1">
+            </div>
+            <div class="form-group">
+              <label for="vazaoRua">Padrão de Vazão / Uso:</label>
+              <select id="vazaoRua">
+                <option value="6">Baixa Vazão / Com Esguicho (2 a 6 L/min)</option>
+                <option value="20" selected>Alta Vazão / Mangueira Aberta (12 a 25 L/min)</option>
+              </select>
+            </div>
+            <div class="form-group grid-full">
+              <label for="tempoRuaPia">Uso total diário acumulado (minutos):</label>
+              <input type="number" id="tempoRuaPia" value="5">
+            </div>
+          </div>
+        </div>
+
+        <!-- Alerta de Torneira Pingando -->
+        <div class="form-group" style="margin-top: 15px;">
+          <label for="torneiraPingando">Existe alguma torneira ou vaso com vazamento/gotejamento em casa?</label>
+          <select id="torneiraPingando">
+            <option value="0">Não / Desconheço</option>
+            <option value="46">Sim (+46 Litros desperdiçados/dia por torneira pingando)</option>
+          </select>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SEÇÃO 4: Manutenção, Plantas e Pets -->
+    <div class="section">
+      <div class="section-title">
+        <span class="icon">🪴</span>
+        <h2>4. Limpeza Externa, Jardins e Animais</h2>
+      </div>
+      <div class="grid">
+        <div class="form-group">
+          <label for="calcada">Lavagem de calçada (vezes/semana):</label>
+          <input type="number" id="calcada" value="0">
+        </div>
+        <div class="form-group">
+          <label for="carro">Lavagem de carro (vezes/mês):</label>
+          <input type="number" id="carro" value="0">
+        </div>
+        <div class="form-group">
+          <label for="plantas">Regar plantas:</label>
+          <select id="plantas">
+            <option value="0">Não rego</option>
+            <option value="0.5">Pequenas / Suculentas (0,5 L/dia)</option>
+            <option value="3">Médias / Vasos médios (3 L/dia)</option>
+            <option value="10">Grandes / Jardins amplos (10 L/dia)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="pets">Animais de estimação:</label>
+          <select id="pets">
+            <option value="0">Não tenho</option>
+            <option value="0.3">Gato (0,3 L/dia)</option>
+            <option value="1">Cão Pequeno/Médio (1 L/dia)</option>
+            <option value="3">Cão Grande (3 L/dia)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEÇÃO 5: Consumo Indireto & Produtos -->
+    <div class="section">
+      <div class="section-title">
+        <span class="icon">🌐</span>
+        <h2>5. Pegada Virtual (Alimentação, Tecnologia e Bens)</h2>
+      </div>
+      <div class="grid">
+        <div class="form-group">
+          <label for="iaPrompts">Prompts diários em IA (Gemini, ChatGPT, Claude):</label>
+          <input type="number" id="iaPrompts" value="10">
+        </div>
+        <div class="form-group">
+          <label for="combustivel">Litros de combustível rodados/dia:</label>
+          <input type="number" id="combustivel" value="0">
+        </div>
+        <div class="form-group">
+          <label for="comerFora">Refeições completas fora de casa (por semana):</label>
+          <input type="number" id="comerFora" value="2">
+        </div>
+        <div class="form-group">
+          <label for="carneBovina">Consumo semanal de Carne Bovina (porções):</label>
+          <input type="number" id="carneBovina" value="3" placeholder="Ex: 3 porções/semana">
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="btn-submit" onclick="calcularPegada()">
+      <span>🌊</span> Calcular Minha Pegada Hídrica
+    </button>
+  </form>
+
+  <!-- PAINEL DE RESULTADOS -->
+  <div id="result">
+    <div class="results-header">
+      <h2>Seu Diagnóstico de Consumo Hídrico</h2>
+      <p style="color: var(--text-muted);">Resumo numérico e devolutivas por área de consumo</p>
+    </div>
+
+    <!-- Grid de Métricas Principais -->
+    <div class="metrics-grid">
+      
+      <!-- Total em Destaque -->
+      <div class="metric-card metric-card-total">
+        <span class="category-title">Pegada Hídrica Diária Total</span>
+        <div class="metric-value" id="resTotal">0 L/dia</div>
+        <div class="metric-desc">Soma de todo consumo direto, escolar e pegada virtual indireta.</div>
+      </div>
+
+      <!-- Card Direto Doméstico -->
+      <div class="metric-card">
+        <span class="category-title">🏠 Uso Direto Doméstico</span>
+        <div class="metric-value" id="resDiretoDomestico">0 L</div>
+        <div class="metric-desc">Banhos, descargas e torneiras da casa.</div>
+      </div>
+
+      <!-- Card Torneiras (Detalhado) -->
+      <div class="metric-card">
+        <span class="category-title">🚰 Gasto com Torneiras</span>
+        <div class="metric-value" id="resTorneiras">0 L</div>
+        <div class="metric-desc">Soma de banheiros, cozinha, tanque e quintal.</div>
+      </div>
+
+      <!-- Card Escola -->
+      <div class="metric-card">
+        <span class="category-title">🎓 Consumo Escolar</span>
+        <div class="metric-value" id="resEscolaIndiv">0 L</div>
+        <div class="metric-desc">Seu consumo per capita na escola.</div>
+      </div>
+
+      <!-- Card Ingestão -->
+      <div class="metric-card">
+        <span class="category-title">🥤 Ingestão Recomendada</span>
+        <div class="metric-value" id="resIngestao">0 L</div>
+        <div class="metric-desc">Meta diária para sua saúde física.</div>
+      </div>
+
+      <!-- Card Indireto/Virtual -->
+      <div class="metric-card">
+        <span class="category-title">🍔 Pegada Indireta/Virtual</span>
+        <div class="metric-value" id="resIndireto">0 L</div>
+        <div class="metric-desc">Alimentos, roupas, combustíveis e IA.</div>
+      </div>
+
+    </div>
+
+    <!-- Seção de Devolutivas por Área -->
+    <div style="margin-top: 30px; margin-bottom: 15px;">
+      <h3 style="color: var(--primary-dark); font-size: 1.4rem; font-weight: 800;">📋 Devolutivas e Diagnósticos por Área</h3>
+    </div>
+
+    <div class="devolutivas-container" id="devolutivasContainer">
+      <!-- Inserido dinamicamente via Javascript -->
+    </div>
+
+    <!-- Módulo da Turma/Escola -->
+    <div class="school-card">
+      <h3><span>🏫</span> Impacto Coletivo da Turma de Aula</h3>
+      <p>Sua sala de aula conta com <strong id="txtAlunos">0</strong> alunos. O consumo total estimado da turma na escola é de:</p>
+      <div style="font-size: 1.8rem; font-weight: 800; color: var(--primary-dark); margin-top: 5px;" id="resSalaTotal">0 L/dia</div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+function calcularPegada() {
+  // 1. Ingestão
+  const idade = parseFloat(document.getElementById('idade').value) || 0;
+  const peso = parseFloat(document.getElementById('peso').value) || 0;
+  const clima = parseFloat(document.getElementById('clima').value) || 0;
+  
+  let mlPorKg = 35;
+  if (idade <= 17) mlPorKg = 40;
+  else if (idade >= 66) mlPorKg = 25;
+
+  const ingestaoLibras = ((peso * mlPorKg) + clima) / 1000;
+
+  // 2. Escola e Turma
+  const consumoEscolaAluno = parseFloat(document.getElementById('nivelEnsino').value) || 0;
+  const qtdAlunos = parseFloat(document.getElementById('qtdAlunos').value) || 0;
+  const consumoSalaTotal = consumoEscolaAluno * qtdAlunos;
+
+  // 3. Atividades Diárias (Banhos & Descargas)
+  const banhoL = parseFloat(document.getElementById('tipoBanho').value) || 0;
+  
+  const descargaLPorVez = parseFloat(document.getElementById('descargaTipo').value) || 0;
+  const descargaQtd = parseFloat(document.getElementById('descargaQtd').value) || 0;
+  const descargaTotalL = descargaLPorVez * descargaQtd;
+
+  // Torneiras por Cômodo/Vazão
+  const vazaoBanho = parseFloat(document.getElementById('vazaoBanho').value) || 0;
+  const tempoBanhoPia = parseFloat(document.getElementById('tempoBanhoPia').value) || 0;
+  const gBanho = vazaoBanho * tempoBanhoPia;
+
+  const vazaoCozinha = parseFloat(document.getElementById('vazaoCozinha').value) || 0;
+  const tempoCozinhaPia = parseFloat(document.getElementById('tempoCozinhaPia').value) || 0;
+  const gCozinha = vazaoCozinha * tempoCozinhaPia;
+
+  const vazaoTanque = parseFloat(document.getElementById('vazaoTanque').value) || 0;
+  const tempoTanquePia = parseFloat(document.getElementById('tempoTanquePia').value) || 0;
+  const gTanque = vazaoTanque * tempoTanquePia;
+
+  const vazaoRua = parseFloat(document.getElementById('vazaoRua').value) || 0;
+  const tempoRuaPia = parseFloat(document.getElementById('tempoRuaPia').value) || 0;
+  const gRua = vazaoRua * tempoRuaPia;
+
+  const torneiraPingando = parseFloat(document.getElementById('torneiraPingando').value) || 0;
+
+  const totalTorneirasL = gBanho + gCozinha + gTanque + gRua + torneiraPingando;
+  const diretoDomesticoL = banhoL + descargaTotalL + totalTorneirasL;
+
+  // 4. Manutenção, Plantas e Pets
+  const calcadaSemanas = parseFloat(document.getElementById('calcada').value) || 0;
+  const carroMes = parseFloat(document.getElementById('carro').value) || 0;
+  
+  const calcadaDiariaL = (calcadaSemanas * 280) / 7;
+  const carroDiarioL = (carroMes * 128) / 30;
+  
+  const plantasL = parseFloat(document.getElementById('plantas').value) || 0;
+  const petsL = parseFloat(document.getElementById('pets').value) || 0;
+
+  const petsPlantasL = plantasL + petsL + calcadaDiariaL + carroDiarioL;
+
+  // 5. Pegada Virtual / Indireta
+  const iaPrompts = parseFloat(document.getElementById('iaPrompts').value) || 0;
+  const iaL = iaPrompts * 0.05;
+
+  const combustivelL = parseFloat(document.getElementById('combustivel').value) || 0;
+  const transporteL = combustivelL * 14; 
+
+  const comerForaSemana = parseFloat(document.getElementById('comerFora').value) || 0;
+  const comerForaDiarioL = (comerForaSemana * 2250) / 7;
+
+  const carneBovinaSemana = parseFloat(document.getElementById('carneBovina').value) || 0;
+  const carneBovinaDiariaL = (carneBovinaSemana * 1500) / 7;
+
+  const indiretoTotalL = transporteL + comerForaDiarioL + iaL + carneBovinaDiariaL;
+  
+  // Total Geral
+  const totalGeral = ingestaoLibras + consumoEscolaAluno + diretoDomesticoL + petsPlantasL + indiretoTotalL;
+
+  // Atualizar DOM Métricas
+  document.getElementById('resIngestao').innerText = ingestaoLibras.toFixed(1) + ' L';
+  document.getElementById('resDiretoDomestico').innerText = diretoDomesticoL.toFixed(1) + ' L';
+  document.getElementById('resTorneiras').innerText = totalTorneirasL.toFixed(1) + ' L';
+  document.getElementById('resEscolaIndiv').innerText = consumoEscolaAluno.toFixed(1) + ' L';
+  document.getElementById('resIndireto').innerText = indiretoTotalL.toFixed(1) + ' L';
+  document.getElementById('resTotal').innerText = totalGeral.toFixed(1) + ' L/dia';
+
+  document.getElementById('txtAlunos').innerText = qtdAlunos;
+  document.getElementById('resSalaTotal').innerText = consumoSalaTotal.toFixed(1) + ' L/dia';
+
+  // Gerar Devolutivas por Área
+  gerarDevolutivasPorArea({
+    diretoDomesticoL,
+    totalTorneirasL,
+    torneiraPingando,
+    indiretoTotalL,
+    carneBovinaSemana,
+    iaPrompts,
+    ingestaoLibras
+  });
+
+  document.getElementById('result').style.display = 'block';
+  document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
+}
+
+function gerarDevolutivasPorArea(dados) {
+  const container = document.getElementById('devolutivasContainer');
+  let html = '';
+
+  // 1. DEVOLUTIVA: USO DIRETO DOMÉSTICO (Incluindo Torneiras + Observação de Vazamento)
+  let statusDomesticoClass = 'feedback-excelente';
+
+  if (dados.diretoDomesticoL > 110 && dados.diretoDomesticoL <= 154) {
+    statusDomesticoClass = 'feedback-atencao';
+  } else if (dados.diretoDomesticoL > 154) {
+    statusDomesticoClass = 'feedback-critico';
+  }
+
+  const temVazamento = dados.torneiraPingando > 0;
+  const observacaoVazamento = temVazamento
+    ? `<div class="leak-notice leak-notice-yes">⚠️ <strong>Observação de Vazamento:</strong> Foi detectada uma torneira ou vaso com vazamento/gotejamento. Isso adiciona cerca de <strong>46 Litros/dia</strong> (1.350 Litros/mês) de desperdício evitável diretamente ao seu consumo!</div>`
+    : `<div class="leak-notice leak-notice-no">✅ <strong>Observação de Vazamento:</strong> Nenhum vazamento ou torneira pingando foi informado. Excelente manutenção da rede hidráulica residencial!</div>`;
+
+  html += `
+    <div class="feedback-box ${statusDomesticoClass}">
+      <h4>🏠 Devolutiva - Uso Direto Doméstico (${dados.diretoDomesticoL.toFixed(1)} L/dia)</h4>
+      <p>O consumo direto abrange banhos, acionamento de descargas e o uso de torneiras na casa. Do seu consumo doméstico total, <strong>${dados.totalTorneirasL.toFixed(1)} Litros/dia</strong> são destinados exclusivamente ao gasto com torneiras (banheiro, cozinha, tanque e quintal).</p>
+      ${observacaoVazamento}
+      <ul style="margin-top: 10px;">
+        <li><strong>Dica de Torneiras:</strong> Instalar arejadores nas torneiras de alta vazão reduz o fluxo em até 50% sem perder o conforto.</li>
+        <li><strong>Banhos e Descargas:</strong> Mantenha o registro fechado ao se ensaboar e prefira caixas acopladas de acionamento duplo.</li>
+      </ul>
+    </div>
+  `;
+
+  // 2. DEVOLUTIVA: PEGADA VIRTUAL / INDIRETA
+  let statusIndiretoClass = 'feedback-excelente';
+
+  if (dados.indiretoTotalL > 1000 && dados.indiretoTotalL <= 2500) {
+    statusIndiretoClass = 'feedback-atencao';
+  } else if (dados.indiretoTotalL > 2500) {
+    statusIndiretoClass = 'feedback-critico';
+  }
+
+  html += `
+    <div class="feedback-box ${statusIndiretoClass}">
+      <h4>🍔 Devolutiva - Pegada Virtual Indireta (${dados.indiretoTotalL.toFixed(1)} L/dia)</h4>
+      <p>A pegada virtual representa a água "invisível" usada no cultivo de alimentos, fabricação de roupas, produção de combustíveis e infraestrutura tecnológica.</p>
+      <ul>
+        <li><strong>Alimentação:</strong> Você consome cerca de ${dados.carneBovinaSemana} porção(ões) de carne bovina por semana. Reduzir 1 porção semanal economiza milhares de litros da cadeia produtiva.</li>
+        <li><strong>Tecnologia & IA:</strong> Seus ${dados.iaPrompts} prompts/dia em IA consomem água nos data centers para resfriamento dos servidores (aprox. 50 mL por prompt).</li>
+        <li><strong>Consumo Consciente:</strong> Estenda a vida útil de peças de roupas de algodão (uma camiseta consome ~2.500 L de água na produção) e eletrônicos.</li>
+      </ul>
+    </div>
+  `;
+
+  // 3. DEVOLUTIVA: INGESTÃO E SAÚDE
+  html += `
+    <div class="feedback-box feedback-excelente">
+      <h4>🥤 Devolutiva - Ingestão Recomendada de Água Potável (${dados.ingestaoLibras.toFixed(1)} L/dia)</h4>
+      <p>Esta é a quantidade ideal de água mineral/filtrada que você deve ingerir diretamente por dia para manter o funcionamento adequado do organismo, hidratação celular e foco nos estudos.</p>
+    </div>
+  `;
+
+  container.innerHTML = html;
+}
+</script>
+
+</body>
+</html>
